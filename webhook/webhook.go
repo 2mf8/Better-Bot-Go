@@ -352,7 +352,7 @@ func NewBot(h *BotHeaderInfo, p *dto.WSPayload, m []byte, appId string) *Bot {
 	ibot, ok := Bots[appId]
 	bots.RUnlock()
 	if ok {
-		ibot.ParseWHData(h, p, m)
+		ibot.ParseWHData(appId, h, p, m)
 	}
 	bot := &Bot{
 		AppId:     appId,
@@ -371,7 +371,7 @@ func NewSecretBot(h *BotHeaderInfo, p *dto.WSPayload, m []byte, appId string) *B
 	ibot, ok := Bots[appId]
 	bots.RUnlock()
 	if ok {
-		ibot.ParseWHData(h, p, m)
+		ibot.ParseWHData(appId, h, p, m)
 	}
 	bot := &Bot{
 		AppId:   appId,
@@ -388,96 +388,96 @@ func (bot *Bot) AddOpenapi(iOpenapi openapi.OpenAPI) *Bot {
 	return bot
 }
 
-func (bot *Bot) ParseWHData(h *BotHeaderInfo, p *dto.WSPayload, message []byte) {
+func (bot *Bot) ParseWHData(a string, h *BotHeaderInfo, p *dto.WSPayload, message []byte) {
 	if p.Type == dto.EventGroupATMessageCreate {
 		gm := &dto.WSGroupATMessageData{}
 		err := json.Unmarshal(message, gm)
 		if err == nil {
-			GroupAtMessageEventHandler(h, p, gm)
+			GroupAtMessageEventHandler(a, h, p, gm)
 		}
 	}
 	if p.Type == dto.EventGroupMessageCreate {
 		gm := &dto.WSGroupMessageData{}
 		err := json.Unmarshal(message, gm)
 		if err == nil {
-			GroupMessageEventHandler(h, p, gm)
+			GroupMessageEventHandler(a, h, p, gm)
 		}
 	}
 	if p.Type == dto.EventGroupMemberAdd {
 		gma := &dto.WSGroupMemberAddData{}
 		err := json.Unmarshal(message, gma)
 		if err == nil {
-			GroupMemberAddHander(h, p, gma)
+			GroupMemberAddHander(a, h, p, gma)
 		}
 	}
 	if p.Type == dto.EventGroupMemberRemove {
 		gmr := &dto.WSGroupMemberRemoveData{}
 		err := json.Unmarshal(message, gmr)
 		if err == nil {
-			GroupMemberRemoveHander(h, p, gmr)
+			GroupMemberRemoveHander(a, h, p, gmr)
 		}
 	}
 	if p.Type == dto.EventGroupAddRobot {
 		gar := &dto.WSGroupAddRobotData{}
 		err := json.Unmarshal(message, gar)
 		if err == nil {
-			GroupAddRobotEventHandler(h, p, gar)
+			GroupAddRobotEventHandler(a, h, p, gar)
 		}
 	}
 	if p.Type == dto.EventGroupDelRobot {
 		gdr := &dto.WSGroupDelRobotData{}
 		err := json.Unmarshal(message, gdr)
 		if err == nil {
-			GroupDelRobotEventHandler(h, p, gdr)
+			GroupDelRobotEventHandler(a, h, p, gdr)
 		}
 	}
 	if p.Type == dto.EventGroupMsgReceive {
 		gmr := &dto.WSGroupMsgReceiveData{}
 		err := json.Unmarshal(message, gmr)
 		if err == nil {
-			GroupMsgReceiveEventHandler(h, p, gmr)
+			GroupMsgReceiveEventHandler(a, h, p, gmr)
 		}
 	}
 	if p.Type == dto.EventGroupMsgReject {
 		gmr := &dto.WSGroupMsgRejectData{}
 		err := json.Unmarshal(message, gmr)
 		if err == nil {
-			GroupMsgRejectEventHandler(h, p, gmr)
+			GroupMsgRejectEventHandler(a, h, p, gmr)
 		}
 	}
 	if p.Type == dto.EventC2CMessageCreate {
 		cmc := &dto.WSC2CMessageData{}
 		err := json.Unmarshal(message, cmc)
 		if err == nil {
-			C2CMessageEventHandler(h, p, cmc)
+			C2CMessageEventHandler(a, h, p, cmc)
 		}
 	}
 	if p.Type == dto.EventC2CMsgReceive {
 		fmr := &dto.WSFriendMsgReveiceData{}
 		err := json.Unmarshal(message, fmr)
 		if err == nil {
-			C2CMsgReceiveHandler(h, p, fmr)
+			C2CMsgReceiveHandler(a, h, p, fmr)
 		}
 	}
 	if p.Type == dto.EventC2CMsgReject {
 		fmr := &dto.WSFriendMsgRejectData{}
 		err := json.Unmarshal(message, fmr)
 		if err == nil {
-			C2CMsgRejectHandler(h, p, fmr)
+			C2CMsgRejectHandler(a, h, p, fmr)
 		}
 	}
 	if p.Type == dto.EventFriendAdd {
 		fad := &dto.WSFriendAddData{}
 		err := json.Unmarshal(message, fad)
 		if err == nil {
-			FriendAddEventHandler(h, p, fad)
+			FriendAddEventHandler(a, h, p, fad)
 		}
 	}
 	if p.Type == dto.EventFriendDel {
 		fad := &dto.WSFriendDelData{}
 		err := json.Unmarshal(message, fad)
 		if err == nil {
-			FriendDelEventHandler(h, p, fad)
+			FriendDelEventHandler(a, h, p, fad)
 		}
 	}
 	if p.Type == dto.EventInteractionCreate {
@@ -485,7 +485,14 @@ func (bot *Bot) ParseWHData(h *BotHeaderInfo, p *dto.WSPayload, message []byte) 
 		err := json.Unmarshal(message, i)
 		if err == nil {
 			i.ID = p.ID
-			InteractionEventHandler(h, p, i)
+			InteractionEventHandler(a, h, p, i)
+		}
+	}
+	if p.Type == dto.EventGroupJoinRequest {
+		i := &dto.WSGroupJoinRequestData{}
+		err := json.Unmarshal(message, i)
+		if err == nil {
+			GroupJoinRequestHandler(a, h, p, i)
 		}
 	}
 }
