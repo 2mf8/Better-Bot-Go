@@ -59,6 +59,10 @@ func (o *openAPI) Setup(token *token.Token, inSandbox bool) openapi.OpenAPI {
 	return api
 }
 
+func (o *openAPI) Token() *token.Token{
+	return o.token
+}
+
 // WithTimeout 设置请求接口超时时间
 func (o *openAPI) WithTimeout(duration time.Duration) openapi.OpenAPI {
 	o.restyClient.SetTimeout(duration)
