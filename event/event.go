@@ -31,16 +31,16 @@ var eventParseFuncMap = map[dto.OPCode]map[dto.EventType]eventParseFunc{
 	},
 }
 
-type eventParseFunc func(event *dto.WSPayload, message []byte) error
+type eventParseFunc func(appid string, event *dto.WSPayload, message []byte) error
 
 // ParseAndHandle 处理回调事件
-func ParseAndHandle(payload *dto.WSPayload) error {
+func ParseAndHandle(appid string, payload *dto.WSPayload) error {
 	// 指定类型的 handler
 	if (DefaultHandlers.Check != nil) && DefaultHandlers.Check(payload, payload.RawMessage) == false {
 		return nil
 	}
 	if h, ok := eventParseFuncMap[payload.OPCode][payload.Type]; ok {
-		return h(payload, payload.RawMessage)
+		return h(appid, payload, payload.RawMessage)
 	}
 	// 透传handler，如果未注册具体类型的 handler，会统一投递到这个 handler
 	if DefaultHandlers.Plain != nil {
@@ -62,7 +62,7 @@ func GetId(message []byte) string {
 	return data.String()
 }
 
-func interactionHandler(payload *dto.WSPayload, message []byte) error {
+func interactionHandler(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSInteractionData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -74,7 +74,7 @@ func interactionHandler(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupAtMessageHandler(payload *dto.WSPayload, message []byte) error {
+func groupAtMessageHandler(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupATMessageData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -85,7 +85,7 @@ func groupAtMessageHandler(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupMessageHandler(payload *dto.WSPayload, message []byte) error {
+func groupMessageHandler(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupMessageData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -96,7 +96,7 @@ func groupMessageHandler(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupMemberAddHandle(payload *dto.WSPayload, message []byte) error {
+func groupMemberAddHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupMemberAddData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -107,7 +107,7 @@ func groupMemberAddHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupMemberReomveHandle(payload *dto.WSPayload, message []byte) error {
+func groupMemberReomveHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupMemberRemoveData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -118,7 +118,7 @@ func groupMemberReomveHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupJoinRequestHandle(payload *dto.WSPayload, message []byte) error {
+func groupJoinRequestHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupJoinRequestData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -129,7 +129,7 @@ func groupJoinRequestHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func c2cMessageHandle(payload *dto.WSPayload, message []byte) error {
+func c2cMessageHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSC2CMessageData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -140,7 +140,7 @@ func c2cMessageHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupAddRobotHandle(payload *dto.WSPayload, message []byte) error {
+func groupAddRobotHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupAddRobotData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -151,7 +151,7 @@ func groupAddRobotHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupDelRobotHandle(payload *dto.WSPayload, message []byte) error {
+func groupDelRobotHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupDelRobotData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -162,7 +162,7 @@ func groupDelRobotHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupMsgRejectHandle(payload *dto.WSPayload, message []byte) error {
+func groupMsgRejectHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupMsgRejectData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -173,7 +173,7 @@ func groupMsgRejectHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func groupMsgReceiveHandle(payload *dto.WSPayload, message []byte) error {
+func groupMsgReceiveHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSGroupMsgReceiveData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -184,7 +184,7 @@ func groupMsgReceiveHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func friendAddHandle(payload *dto.WSPayload, message []byte) error {
+func friendAddHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSFriendAddData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -195,7 +195,7 @@ func friendAddHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func friendDelHandle(payload *dto.WSPayload, message []byte) error {
+func friendDelHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSFriendDelData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -206,7 +206,7 @@ func friendDelHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func c2cMsgRejectHandle(payload *dto.WSPayload, message []byte) error {
+func c2cMsgRejectHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSFriendMsgRejectData{}
 	if err := ParseData(message, data); err != nil {
 		return err
@@ -217,7 +217,7 @@ func c2cMsgRejectHandle(payload *dto.WSPayload, message []byte) error {
 	return nil
 }
 
-func c2cMsgReceiveHandle(payload *dto.WSPayload, message []byte) error {
+func c2cMsgReceiveHandle(appid string, payload *dto.WSPayload, message []byte) error {
 	data := &dto.WSFriendMsgReveiceData{}
 	if err := ParseData(message, data); err != nil {
 		return err

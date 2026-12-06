@@ -241,7 +241,7 @@ func (c *Client) listenMessageAndHandleMessage(payload *dto.WSPayload) {
 		return
 	}
 	// 解析具体事件，并投递给业务注册的 handler
-	if err := event.ParseAndHandle(payload); err != nil {
+	if err := event.ParseAndHandle(fmt.Sprintf("%v", c.session.Token.AppID), payload); err != nil {
 		log.Errorf("%s parseAndHandle failed, %v", c.session, err)
 	}
 }
