@@ -297,6 +297,6 @@ func (c *Client) readyHandler(payload *dto.WSPayload) {
 	}
 	// 调用自定义的 ready 回调
 	if event.DefaultHandlers.Ready != nil {
-		event.DefaultHandlers.Ready(payload, readyData)
+		event.DefaultHandlers.Ready(fmt.Sprintf("%v", c.session.Token.AppID), payload, readyData)
 	}
 }

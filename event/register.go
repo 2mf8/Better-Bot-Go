@@ -33,48 +33,48 @@ var DefaultHandlers struct {
 }
 
 // ReadyHandler 可以处理 ws 的 ready 事件
-type ReadyHandler func(event *dto.WSPayload, data *dto.WSReadyData)
+type ReadyHandler func(appid string, event *dto.WSPayload, data *dto.WSReadyData)
 
 // ErrorNotifyHandler 当 ws 连接发生错误的时候，会回调，方便使用方监控相关错误
 // 比如 reconnect invalidSession 等错误，错误可以转换为 bot.Err
 type ErrorNotifyHandler func(err error)
 
 // PlainEventHandler 透传handler
-type PlainEventHandler func(event *dto.WSPayload, message []byte) error
+type PlainEventHandler func(appid string, event *dto.WSPayload, message []byte) error
 
 // CheckEventHandler 消息前置检测
-type CheckEventHandler func(event *dto.WSPayload, message []byte) bool
+type CheckEventHandler func(appid string, event *dto.WSPayload, message []byte) bool
 
 // InteractionEventHandler 互动事件 handler
-type InteractionEventHandler func(event *dto.WSPayload, data *dto.WSInteractionData) error
+type InteractionEventHandler func(appid string, event *dto.WSPayload, data *dto.WSInteractionData) error
 
-type GroupAtMessageEventHandler func(event *dto.WSPayload, data *dto.WSGroupATMessageData) error
+type GroupAtMessageEventHandler func(appid string, event *dto.WSPayload, data *dto.WSGroupATMessageData) error
 
-type GroupMessageEventHandler func(event *dto.WSPayload, data *dto.WSGroupMessageData) error
+type GroupMessageEventHandler func(appid string, event *dto.WSPayload, data *dto.WSGroupMessageData) error
 
-type C2CMessageEventHandler func(event *dto.WSPayload, data *dto.WSC2CMessageData) error
+type C2CMessageEventHandler func(appid string, event *dto.WSPayload, data *dto.WSC2CMessageData) error
 
-type GroupAddRobotEventHandle func(event *dto.WSPayload, data *dto.WSGroupAddRobotData) error
+type GroupAddRobotEventHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupAddRobotData) error
 
-type GroupDelRobotEventHandle func(event *dto.WSPayload, data *dto.WSGroupDelRobotData) error
+type GroupDelRobotEventHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupDelRobotData) error
 
-type GroupMsgRejectEventHandle func(event *dto.WSPayload, data *dto.WSGroupMsgRejectData) error
+type GroupMsgRejectEventHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMsgRejectData) error
 
-type GroupMsgReceiveEventHandle func(event *dto.WSPayload, data *dto.WSGroupMsgReceiveData) error
+type GroupMsgReceiveEventHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMsgReceiveData) error
 
-type FriendAddEventHandle func(event *dto.WSPayload, data *dto.WSFriendAddData) error
+type FriendAddEventHandle func(appid string, event *dto.WSPayload, data *dto.WSFriendAddData) error
 
-type FriendDelEventHandle func(event *dto.WSPayload, data *dto.WSFriendDelData) error
+type FriendDelEventHandle func(appid string, event *dto.WSPayload, data *dto.WSFriendDelData) error
 
-type C2CMsgRejectHandle func(event *dto.WSPayload, data *dto.WSFriendMsgRejectData) error
+type C2CMsgRejectHandle func(appid string, event *dto.WSPayload, data *dto.WSFriendMsgRejectData) error
 
-type C2CMsgReceiveHandle func(event *dto.WSPayload, data *dto.WSFriendMsgReveiceData) error
+type C2CMsgReceiveHandle func(appid string, event *dto.WSPayload, data *dto.WSFriendMsgReveiceData) error
 
-type GroupMemberAddHandle func(event *dto.WSPayload, data *dto.WSGroupMemberAddData) error
+type GroupMemberAddHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMemberAddData) error
 
-type GroupMemberRemoveHandle func(event *dto.WSPayload, data *dto.WSGroupMemberRemoveData) error
+type GroupMemberRemoveHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMemberRemoveData) error
 
-type GroupJoinRequestHandle func(event *dto.WSPayload, data *dto.WSGroupJoinRequestData) error
+type GroupJoinRequestHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupJoinRequestData) error
 
 // RegisterHandlers 注册事件回调，并返回 intent 用于 websocket 的鉴权
 func RegisterHandlers(handlers ...interface{}) dto.Intent {

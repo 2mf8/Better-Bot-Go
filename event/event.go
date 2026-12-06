@@ -36,7 +36,7 @@ type eventParseFunc func(appid string, event *dto.WSPayload, message []byte) err
 // ParseAndHandle 处理回调事件
 func ParseAndHandle(appid string, payload *dto.WSPayload) error {
 	// 指定类型的 handler
-	if (DefaultHandlers.Check != nil) && DefaultHandlers.Check(payload, payload.RawMessage) == false {
+	if (DefaultHandlers.Check != nil) && DefaultHandlers.Check(appid, payload, payload.RawMessage) == false {
 		return nil
 	}
 	if h, ok := eventParseFuncMap[payload.OPCode][payload.Type]; ok {
@@ -44,7 +44,7 @@ func ParseAndHandle(appid string, payload *dto.WSPayload) error {
 	}
 	// 透传handler，如果未注册具体类型的 handler，会统一投递到这个 handler
 	if DefaultHandlers.Plain != nil {
-		return DefaultHandlers.Plain(payload, payload.RawMessage)
+		return DefaultHandlers.Plain(appid, payload, payload.RawMessage)
 	}
 	return nil
 }
@@ -69,7 +69,7 @@ func interactionHandler(appid string, payload *dto.WSPayload, message []byte) er
 	}
 	data.ID = GetId(message)
 	if DefaultHandlers.Interaction != nil {
-		return DefaultHandlers.Interaction(payload, data)
+		return DefaultHandlers.Interaction(appid, payload, data)
 	}
 	return nil
 }
@@ -80,7 +80,7 @@ func groupAtMessageHandler(appid string, payload *dto.WSPayload, message []byte)
 		return err
 	}
 	if DefaultHandlers.GroupAtMessage != nil {
-		return DefaultHandlers.GroupAtMessage(payload, data)
+		return DefaultHandlers.GroupAtMessage(appid, payload, data)
 	}
 	return nil
 }
@@ -91,7 +91,7 @@ func groupMessageHandler(appid string, payload *dto.WSPayload, message []byte) e
 		return err
 	}
 	if DefaultHandlers.GroupMessage != nil {
-		return DefaultHandlers.GroupMessage(payload, data)
+		return DefaultHandlers.GroupMessage(appid, payload, data)
 	}
 	return nil
 }
@@ -102,7 +102,7 @@ func groupMemberAddHandle(appid string, payload *dto.WSPayload, message []byte) 
 		return err
 	}
 	if DefaultHandlers.GroupMemberAdd != nil {
-		return DefaultHandlers.GroupMemberAdd(payload, data)
+		return DefaultHandlers.GroupMemberAdd(appid, payload, data)
 	}
 	return nil
 }
@@ -113,7 +113,7 @@ func groupMemberReomveHandle(appid string, payload *dto.WSPayload, message []byt
 		return err
 	}
 	if DefaultHandlers.GroupMemberRemove != nil {
-		return DefaultHandlers.GroupMemberRemove(payload, data)
+		return DefaultHandlers.GroupMemberRemove(appid, payload, data)
 	}
 	return nil
 }
@@ -124,7 +124,7 @@ func groupJoinRequestHandle(appid string, payload *dto.WSPayload, message []byte
 		return err
 	}
 	if DefaultHandlers.GroupJoinRequest != nil {
-		return DefaultHandlers.GroupJoinRequest(payload, data)
+		return DefaultHandlers.GroupJoinRequest(appid, payload, data)
 	}
 	return nil
 }
@@ -135,7 +135,7 @@ func c2cMessageHandle(appid string, payload *dto.WSPayload, message []byte) erro
 		return err
 	}
 	if DefaultHandlers.C2CMessage != nil {
-		return DefaultHandlers.C2CMessage(payload, data)
+		return DefaultHandlers.C2CMessage(appid, payload, data)
 	}
 	return nil
 }
@@ -146,7 +146,7 @@ func groupAddRobotHandle(appid string, payload *dto.WSPayload, message []byte) e
 		return err
 	}
 	if DefaultHandlers.GroupAddRobot != nil {
-		return DefaultHandlers.GroupAddRobot(payload, data)
+		return DefaultHandlers.GroupAddRobot(appid, payload, data)
 	}
 	return nil
 }
@@ -157,7 +157,7 @@ func groupDelRobotHandle(appid string, payload *dto.WSPayload, message []byte) e
 		return err
 	}
 	if DefaultHandlers.GroupDelRobot != nil {
-		return DefaultHandlers.GroupDelRobot(payload, data)
+		return DefaultHandlers.GroupDelRobot(appid, payload, data)
 	}
 	return nil
 }
@@ -168,7 +168,7 @@ func groupMsgRejectHandle(appid string, payload *dto.WSPayload, message []byte) 
 		return err
 	}
 	if DefaultHandlers.GroupMsgReject != nil {
-		return DefaultHandlers.GroupMsgReject(payload, data)
+		return DefaultHandlers.GroupMsgReject(appid, payload, data)
 	}
 	return nil
 }
@@ -179,7 +179,7 @@ func groupMsgReceiveHandle(appid string, payload *dto.WSPayload, message []byte)
 		return err
 	}
 	if DefaultHandlers.GroupMsgReceive != nil {
-		return DefaultHandlers.GroupMsgReceive(payload, data)
+		return DefaultHandlers.GroupMsgReceive(appid, payload, data)
 	}
 	return nil
 }
@@ -190,7 +190,7 @@ func friendAddHandle(appid string, payload *dto.WSPayload, message []byte) error
 		return err
 	}
 	if DefaultHandlers.FriendAdd != nil {
-		return DefaultHandlers.FriendAdd(payload, data)
+		return DefaultHandlers.FriendAdd(appid, payload, data)
 	}
 	return nil
 }
@@ -201,7 +201,7 @@ func friendDelHandle(appid string, payload *dto.WSPayload, message []byte) error
 		return err
 	}
 	if DefaultHandlers.FriendDel != nil {
-		return DefaultHandlers.FriendDel(payload, data)
+		return DefaultHandlers.FriendDel(appid, payload, data)
 	}
 	return nil
 }
@@ -212,7 +212,7 @@ func c2cMsgRejectHandle(appid string, payload *dto.WSPayload, message []byte) er
 		return err
 	}
 	if DefaultHandlers.C2CMsgReject != nil {
-		return DefaultHandlers.C2CMsgReject(payload, data)
+		return DefaultHandlers.C2CMsgReject(appid, payload, data)
 	}
 	return nil
 }
@@ -223,7 +223,7 @@ func c2cMsgReceiveHandle(appid string, payload *dto.WSPayload, message []byte) e
 		return err
 	}
 	if DefaultHandlers.C2CMsgReceive != nil {
-		return DefaultHandlers.C2CMsgReceive(payload, data)
+		return DefaultHandlers.C2CMsgReceive(appid, payload, data)
 	}
 	return nil
 }
