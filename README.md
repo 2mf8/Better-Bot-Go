@@ -33,13 +33,14 @@ QQ机器人，官方 GOLANG SDK。
 
 ### **群聊**
 
-- [x] 获取机器人详情
-- [x] 获取用户基本信息
-- [x] 生成分享链接
-- [x] 自定义菜单与指令面板
 - [x] 收发群消息
 - [x] 获取群基本信息
 - [x] 获取机器人在群内状态
+- [x] 获取机器人主动消息开关变更信息
+- [x] 获取机器人接收消息范围变更信息
+- [x] 获取机器人管理员权限变更信息
+- [x] 获取群成员角色变更信息
+- [x] 获取群公告
 - [x] 入群申请列表拉取
 - [x] 入群申请审批
 - [x] 查询群禁言状态
@@ -61,6 +62,10 @@ QQ机器人，官方 GOLANG SDK。
 - [x] 接收机器人消息通知
 - [x] 拒绝机器人消息通知
 - [x] 机器人撤回自己在2分钟内的消息
+- [x] 获取机器人详情
+- [x] 获取用户基本信息
+- [x] 生成分享链接
+- [x] 自定义菜单与指令面板
 
 </details>
 
@@ -68,6 +73,38 @@ QQ机器人，官方 GOLANG SDK。
 
 ## Better-Bot-Go WebSocket 方式使用
 ## [QQ交流群 677742758](https://qm.qq.com/q/okWktIaAqk)
+
+### 配置文件说明
+```json
+{
+	"apps": {
+		"app_id1": {
+			"qq": 1000000000,
+			"app_id": 100000000, 
+			"token": "已废弃",
+			"app_secret": "app_secret",
+			"is_sandbox": false,
+			"wss_addr": ""
+		},
+		"app_id2": {
+			"qq": 1000000001,
+			"app_id": 100000001,
+			"token": "已废弃",
+			"app_secret": "app_secret",
+			"is_sandbox": false,
+			"wss_addr": ""
+		}
+	},
+	"is_open": true
+}
+```
+
+上述 `app_id1` 即为 `100000000` ,根据需要改为你自己的
+
+一个账号只要 `app_id2` 相关配置删除即可
+
+`ss_addr` 、 `is_open` 为 `SDK` 通用配置项，这里不用考虑
+
 ```golang
 package main
 
@@ -76,19 +113,18 @@ import (
 	"fmt"
 	"log"
 	"strconv"
+	"strings"
 	"time"
 
+	bot "github.com/2mf8/Better-Bot-Go"
 	"github.com/2mf8/Better-Bot-Go/dto"
+	"github.com/2mf8/Better-Bot-Go/dto/keyboard"
 	"github.com/2mf8/Better-Bot-Go/event"
 	v1 "github.com/2mf8/Better-Bot-Go/openapi/v1"
 	"github.com/2mf8/Better-Bot-Go/token"
 	"github.com/2mf8/Better-Bot-Go/webhook"
 	"github.com/2mf8/Better-Bot-Go/websocket2"
 )
-
-// 仅供参考，可自由修改成适合你自己的
-
-var botId = "AppId" // 你的AppId
 
 func main() {
 	webhook.InitLog()
@@ -101,32 +137,31 @@ func main() {
 			aei := time.Now().Unix() + int64(iat)
 			token := token.BotToken(v.AppId, atr.AccessToken, string(token.TypeQQBot))
 			if v.IsSandBox {
-				api := NewSandboxOpenAPI(token).WithTimeout(3 * time.Second)
-				go AuthAcessAdd(fmt.Sprintf("%v", v.AppId), &AccessToken{AccessToken: atr.AccessToken, ExpiresIn: aei, Api: api, AppSecret: v.AppSecret, IsSandBox: v.IsSandBox, Appid: v.AppId})
+				api := bot.NewSandboxOpenAPI(token).WithTimeout(3 * time.Second)
+				wsInfo, err := api.WS(ctx, nil, "")
+				if err != nil {
+					log.Fatalln(err)
+				}
+				intent := websocket2.RegisterHandlers(MessageEventHandler(), interaction())
+				go bot.NewSessionManager().Start(wsInfo, api.Token(), &intent)
+				go bot.AuthAcessAdd(fmt.Sprintf("%v", v.AppId), &bot.AccessToken{AccessToken: atr.AccessToken, ExpiresIn: aei, Api: api, AppSecret: v.AppSecret, IsSandBox: v.IsSandBox, Appid: v.AppId})
 			} else {
-				api := NewOpenAPI(token).WithTimeout(3 * time.Second)
-				go AuthAcessAdd(fmt.Sprintf("%v", v.AppId), &AccessToken{AccessToken: atr.AccessToken, ExpiresIn: aei, Api: api, AppSecret: v.AppSecret, IsSandBox: v.IsSandBox, Appid: v.AppId})
+				api := bot.NewOpenAPI(token).WithTimeout(3 * time.Second)
+				wsInfo, err := api.WS(ctx, nil, "")
+				if err != nil {
+					log.Fatalln(err)
+				}
+				intent := websocket2.RegisterHandlers(MessageEventHandler(), interaction())
+				go bot.NewSessionManager().Start(wsInfo, api.Token(), &intent)
+				go bot.AuthAcessAdd(fmt.Sprintf("%v", v.AppId), &bot.AccessToken{AccessToken: atr.AccessToken, ExpiresIn: aei, Api: api, AppSecret: v.AppSecret, IsSandBox: v.IsSandBox, Appid: v.AppId})
 			}
 		}
 		time.Sleep(time.Millisecond * 100)
 	}
-	at, ok := AuthAcess.Config[botId]
-	if ok {
-		botId = fmt.Sprintf("%v", at.Appid)
-		itoken := token.BotToken(at.Appid, at.AccessToken, string(token.TypeQQBot))
-		api := NewOpenAPI(itoken).WithTimeout(3 * time.Second)
-		wsInfo, err := api.WS(ctx, nil, "")
-		if err != nil {
-			log.Fatalln(err)
-		}
-		intent := websocket2.RegisterHandlers(ATMessageEventHandler())
-		if err = NewSessionManager().Start(wsInfo, itoken, &intent); err != nil {
-			log.Fatalln(err)
-		}
-	}
+	select {}
 }
 
-func ATMessageEventHandler() event.GroupMessageEventHandler {
+func MessageEventHandler() event.GroupMessageEventHandler {
 	return func(event *dto.WSPayload, data *dto.WSGroupMessageData) error {
 		newMsg := &dto.GroupMessageToCreate{
 			Content: "测试成功",
@@ -139,6 +174,14 @@ func ATMessageEventHandler() event.GroupMessageEventHandler {
 	}
 }
 
+func interaction() event.InteractionEventHandler {
+	return func(appid string, event *dto.WSPayload, data *dto.WSInteractionData) error {
+		fmt.Println("测试日志", appid, event, data)
+		interactionId := strings.ReplaceAll(data.ID, "INTERACTION_CREATE:", "")
+		bot.SendApi(appid).PutInteraction(context.Background(), interactionId, &dto.InteractionRespReq{Code: 0})
+		return nil
+	}
+}
 ```
 
 ## Better-Bot-Go WebHook 方式使用
@@ -262,7 +305,7 @@ func main() {
 	}
 	b, _ := json.Marshal(as)
 	fmt.Println("配置", string(b))
-	webhook.GroupAtMessageEventHandler = func(bot *webhook.BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupATMessageData) error {
+	webhook.GroupAtMessageEventHandler = func(appid string, bot *webhook.BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupATMessageData) error {
 		fmt.Println(bot.XBotAppid, data.GroupId, data.Content)
 		if len(data.Attachments) > 0 {
 			log.Infof(`BotId(%s) GroupId(%s) UserId(%s) <- %s <image id="%s">`, bot.XBotAppid[0], data.GroupId, data.Author.UserId, data.Content, data.Attachments[0].URL)
@@ -278,7 +321,7 @@ func main() {
 		}
 		return nil
 	}
-	webhook.C2CMessageEventHandler = func(bot *webhook.BotHeaderInfo, event *dto.WSPayload, data *dto.WSC2CMessageData) error {
+	webhook.C2CMessageEventHandler = func(appid string, bot *webhook.BotHeaderInfo, event *dto.WSPayload, data *dto.WSC2CMessageData) error {
 		b, _ := json.Marshal(event)
 		fmt.Println(bot.XBotAppid, string(b), data.Content)
 		return nil
