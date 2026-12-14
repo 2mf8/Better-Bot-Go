@@ -88,3 +88,11 @@ type WSFriendMsgRejectData FriendMsgRejectEvent
 type WSFriendMsgReveiceData FriendMsgReceiveEvent
 
 type WSGroupJoinRequestData GroupJoinRequestEvent
+
+type WSGroupBotProactiveMsgChangeData GroupBotProActiveMsgChangeEvent
+
+type WSGroupBotRecvScopeChangeData GroupBotRecvMsgScopeChangeEvent
+
+type WSGroupBotPermissionChangeData GroupBotPermissionChangeEvent
+
+type WSGroupMemberRoleChangeData GroupMemberRoleChangeEvent

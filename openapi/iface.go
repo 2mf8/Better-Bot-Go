@@ -96,6 +96,7 @@ type GroupApi interface {
 	JoinApprovalStrategyDelete(ctx context.Context, strategyId string) (*dto.GroupJoinApprovalStrategyDelResp, error)
 	JoinApprovalStrategyExecute(ctx context.Context, strategyId string) (*dto.GroupJoinApprovalStrategyExeResp, error)
 	JoinApprovalStrategyWhitelistUsersSet(ctx context.Context, strategyId string, req *dto.WhiteListUsersSetReq) (*dto.WhiteListUsersSetResp, error)
+	GroupAnnouncesGet(ctx context.Context, groupId string, req *dto.GroupAnnouncesGetReq) (*dto.GroupAnnouncesGetResp, error)
 }
 
 // InteractionAPI 互动接口

@@ -10,14 +10,22 @@ type GroupInfoGetResp struct {
 	GroupTags        []string `json:"group_tags,omitempty"`
 	GroupMemberNum   int      `json:"group_member_num,omitempty"`
 	UnionGroupOpenid string   `json:"union_group_openid,omitempty"`
+	OwnerOpenid      string   `json:"owner_openid,omitempty"`
+	OwnerUnionOpenid string   `json:"owner_union_openid,omitempty"`
 }
 
 type GroupBotStatus struct {
-	MemberOpenid      string `json:"member_openid,omitempty"`
-	JoinedAt          string `json:"joined_at,omitempty"`
-	AllowProactiveMsg bool   `json:"allow_proactive_msg,omitempty"`
-	RecvMsgSetting    string `json:"recv_msg_setting,omitempty"`
-	MemberRole        string `json:"member_role,omitempty"`
+	MemberOpenid      string               `json:"member_openid,omitempty"`
+	JoinedAt          string               `json:"joined_at,omitempty"`
+	AllowProactiveMsg bool                 `json:"allow_proactive_msg,omitempty"`
+	RecvMsgSetting    string               `json:"recv_msg_setting,omitempty"`
+	MemberRole        string               `json:"member_role,omitempty"`
+	AdminPermissions  []*BotPermissionItem `json:"admin_permissions,omitempty"`
+}
+
+type BotPermissionItem struct {
+	Permission      string `json:"permission,omitempty"` // remove_member / recall_others_message / at_all_members
+	GroupAuthorized bool   `json:"group_authorized,omitempty"`
 }
 
 type GroupAddRobotEvent struct {
@@ -85,6 +93,47 @@ type ReviewQA struct {
 
 type AutoApproved struct {
 	StrategyId string `json:"strategy_id,omitempty"`
+}
+
+type GroupBotProActiveMsgChangeEvent struct {
+	Timestamp                 int64  `json:"timestamp,omitempty"`
+	GroupOpenId               string `json:"group_openid,omitempty"`
+	BotOpenid                 string `json:"bot_openid,omitempty"`
+	OpMemberOpenId            string `json:"op_member_openid,omitempty"`
+	AllowProactiveMsg         bool   `json:"allow_proactive_msg,omitempty"`
+	PreviousAllowProactiveMsg bool   `json:"previous_allow_proactive_msg,omitempty"`
+}
+
+type GroupBotRecvMsgScopeChangeEvent struct {
+	Timestamp              int64  `json:"timestamp,omitempty"`
+	GroupOpenId            string `json:"group_openid,omitempty"`
+	BotOpenid              string `json:"bot_openid,omitempty"`
+	OpMemberOpenId         string `json:"op_member_openid,omitempty"`
+	RecvMsgSetting         string `json:"recv_msg_setting,omitempty"`
+	PreviousRecvMsgSetting string `json:"previous_recv_msg_setting,omitempty"`
+}
+
+type GroupBotPermissionChangeEvent struct {
+	Timestamp      int64                      `json:"timestamp,omitempty"`
+	GroupOpenId    string                     `json:"group_openid,omitempty"`
+	BotOpenid      string                     `json:"bot_openid,omitempty"`
+	OpMemberOpenId string                     `json:"op_member_openid,omitempty"`
+	Changes        []*BotPermissionChangeItem `json:"changes,omitempty"`
+}
+
+type BotPermissionChangeItem struct {
+	Permission string `json:"permission,omitempty"` //remove_member / recall_others_message / at_all_members（与查询接口 permission 同一套）
+	Enabled    bool   `json:"enabled,omitempty"`
+}
+
+type GroupMemberRoleChangeEvent struct {
+	Timestamp          int64                `json:"timestamp,omitempty"`
+	GroupOpenId        string               `json:"group_openid,omitempty"`
+	BotOpenid          string               `json:"bot_openid,omitempty"`
+	OpMemberOpenId     string               `json:"op_member_openid,omitempty"`
+	MemberRole         string               `json:"member_role,omitempty"`
+	PreviousMemberRole string               `json:"previous_member_role,omitempty"`
+	AdminPermissions   []*BotPermissionItem `json:"admin_permissions,omitempty"`
 }
 
 type GroupJoinRequestListGetReq struct {
@@ -155,8 +204,8 @@ type MuteSetReq struct {
 }
 
 type SetMemberMuteState struct {
-	Op           string `json:"op,omitempty"` // 必填
-	MemberOpenId string `json:"member_openid,omitempty"` // 必填
+	Op           string `json:"op,omitempty"`             // 必填
+	MemberOpenId string `json:"member_openid,omitempty"`  // 必填
 	MuteExpireAt string `json:"mute_expire_at,omitempty"` // 必填
 }
 
@@ -222,7 +271,7 @@ type GroupJoinApprovalStrategyExeReq struct{}
 type GroupJoinApprovalStrategyExeResp struct{}
 
 type WhiteListUsersSetReq struct {
-	Op             string   `json:"op,omitempty"` // 必填
+	Op             string   `json:"op,omitempty"`              // 必填
 	WhiteListUsers []string `json:"whitelist_users,omitempty"` // 必填
 }
 
@@ -240,4 +289,20 @@ type JoinRequestGetOption struct {
 type GroupBlackListGetOption struct {
 	Cursor string `json:"cursor,omitempty"`
 	Limit  int    `json:"limit,omitempty"`
+}
+
+type GroupAnnouncesGetReq struct{
+	Cursor string `json:"cursor,omitempty"`
+	Limit  int    `json:"limit,omitempty"`
+}
+
+type GroupAnnouncesGetResp struct {
+	Content       string   `json:"content,omitempty"`
+	PublishTime   string   `json:"publish_time,omitempty"`
+	Pinned        bool     `json:"pinned,omitempty"`
+	PublishOpenid string   `json:"publisher_openid,omitempty"`
+	PublishName   string   `json:"publisher_name,omitempty"`
+	ReadCount     int      `json:"read_count,omitempty"`
+	Images        []string `json:"images,omitempty"`
+	Type          string   `json:"type,omitempty"` // 类型：announcement-公告 / instruction-入群须知
 }

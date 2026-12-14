@@ -49,6 +49,7 @@ const (
 	groupJoinApproveStategyDelUri            uri = "/v2/groups/join_approval_strategy/{strategy_id}"
 	groupJoinApproveStategyExeUri            uri = "/v2/groups/join_approval_strategy/{strategy_id}/execute"
 	groupJoinApproveStategyWhitelistUsersUri uri = "/v2/groups/join_approval_strategy/{strategy_id}/whitelist_users"
+	groupAnnouncesGetUri                     uri = "/v2/groups/{group_openid}/announces"
 
 	menuUri              uri = "/v2/menu"
 	panelsGetUri         uri = "/v2/panels"

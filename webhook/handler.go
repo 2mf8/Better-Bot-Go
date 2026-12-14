@@ -46,6 +46,14 @@ var C2CMsgReceiveHandler func(appid string, bot *BotHeaderInfo, event *dto.WSPay
 
 var GroupJoinRequestHandler func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupJoinRequestData) error
 
+var GroupBotProactiveMsgChangeHandle func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotProactiveMsgChangeData) error
+
+var GroupBotRecvScopeChangeHandle func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotRecvScopeChangeData) error
+
+var GroupBotPermissionChangeHandle func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotPermissionChangeData) error
+
+var GroupMemberRoleChangeHandle func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupMemberRoleChangeData) error
+
 func init() {
 	// ReadyHandler 可以处理 ws 的 ready 事件
 	ReadyHandler = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSReadyData) {}
@@ -114,6 +122,22 @@ func init() {
 	}
 
 	GroupJoinRequestHandler = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupJoinRequestData) error {
+		return nil
+	}
+
+	GroupBotProactiveMsgChangeHandle = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotProactiveMsgChangeData) error {
+		return nil
+	}
+
+	GroupBotRecvScopeChangeHandle = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotRecvScopeChangeData) error {
+		return nil
+	}
+
+	GroupBotPermissionChangeHandle = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupBotPermissionChangeData) error {
+		return nil
+	}
+
+	GroupMemberRoleChangeHandle = func(appid string, bot *BotHeaderInfo, event *dto.WSPayload, data *dto.WSGroupMemberRoleChangeData) error {
 		return nil
 	}
 }

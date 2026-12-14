@@ -170,3 +170,23 @@ func (o *openAPI) JoinApprovalStrategyWhitelistUsersSet(ctx context.Context, str
 	}
 	return resp.Result().(*dto.WhiteListUsersSetResp), nil
 }
+
+func (o *openAPI) GroupAnnouncesGet(ctx context.Context, groupId string, req *dto.GroupAnnouncesGetReq) (*dto.GroupAnnouncesGetResp, error) {
+	url := o.getURL(groupAnnouncesGetUri)
+	if strings.TrimSpace(req.Cursor) != "" && req.Limit > 0 {
+		url += fmt.Sprintf("?cursor=%s&limit=%d", req.Cursor, req.Limit)
+	} else {
+		if strings.TrimSpace(req.Cursor) != "" {
+			url += fmt.Sprintf("?cursor=%s", req.Cursor)
+		}
+		if req.Limit > 0 {
+			url += fmt.Sprintf("?limit=%d", req.Limit)
+		}
+	}
+	resp, err := o.request(ctx).
+		SetResult(dto.GroupAnnouncesGetResp{}).Get(url)
+	if err != nil {
+		return nil, err
+	}
+	return resp.Result().(*dto.GroupAnnouncesGetResp), nil
+}

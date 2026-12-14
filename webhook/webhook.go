@@ -495,4 +495,5 @@ func (bot *Bot) ParseWHData(a string, h *BotHeaderInfo, p *dto.WSPayload, messag
 			GroupJoinRequestHandler(a, h, p, i)
 		}
 	}
+	
 }

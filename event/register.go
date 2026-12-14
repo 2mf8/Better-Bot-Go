@@ -30,6 +30,11 @@ var DefaultHandlers struct {
 	GroupMemberAdd    GroupMemberAddHandle
 	GroupMemberRemove GroupMemberRemoveHandle
 	GroupJoinRequest  GroupJoinRequestHandle
+
+	GroupBotProactiveMsgChange GroupBotProactiveMsgChangeHandle
+	GroupBotPermissionChange   GroupBotPermissionChangeHandle
+	GroupBotRecvScopeChange    GroupBotRecvScopeChangeHandle
+	GroupMemberRoleChange      GroupMemberRoleChangeHandle
 }
 
 // ReadyHandler 可以处理 ws 的 ready 事件
@@ -75,6 +80,14 @@ type GroupMemberAddHandle func(appid string, event *dto.WSPayload, data *dto.WSG
 type GroupMemberRemoveHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMemberRemoveData) error
 
 type GroupJoinRequestHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupJoinRequestData) error
+
+type GroupBotProactiveMsgChangeHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupBotProactiveMsgChangeData) error
+
+type GroupBotRecvScopeChangeHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupBotRecvScopeChangeData) error
+
+type GroupBotPermissionChangeHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupBotPermissionChangeData) error
+
+type GroupMemberRoleChangeHandle func(appid string, event *dto.WSPayload, data *dto.WSGroupMemberRoleChangeData) error
 
 // RegisterHandlers 注册事件回调，并返回 intent 用于 websocket 的鉴权
 func RegisterHandlers(handlers ...interface{}) dto.Intent {
@@ -134,6 +147,18 @@ func RegisterHandlers(handlers ...interface{}) dto.Intent {
 		case GroupJoinRequestHandle:
 			DefaultHandlers.GroupJoinRequest = handle
 			i = i | dto.EventToIntent(dto.EventGroupJoinRequest)
+		case GroupBotPermissionChangeHandle:
+			DefaultHandlers.GroupBotPermissionChange = handle
+			i = i | dto.EventToIntent(dto.EventGroupBotPermissionChange)
+		case GroupBotProactiveMsgChangeHandle:
+			DefaultHandlers.GroupBotProactiveMsgChange = handle
+			i = i | dto.EventToIntent(dto.EventGroupBotProactiveMsgChange)
+		case GroupBotRecvScopeChangeHandle:
+			DefaultHandlers.GroupBotRecvScopeChange = handle
+			i = i | dto.EventToIntent(dto.EventGroupBotRecvScopeChange)
+		case GroupMemberRoleChangeHandle:
+			DefaultHandlers.GroupMemberRoleChange = handle
+			i = i | dto.EventToIntent(dto.EventGroupMemberRoleChange)
 		default:
 		}
 	}

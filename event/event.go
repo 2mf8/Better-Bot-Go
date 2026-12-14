@@ -28,6 +28,11 @@ var eventParseFuncMap = map[dto.OPCode]map[dto.EventType]eventParseFunc{
 		dto.EventFriendDel:     friendDelHandle,
 		dto.EventC2CMsgReject:  c2cMsgRejectHandle,
 		dto.EventC2CMsgReceive: c2cMsgReceiveHandle,
+
+		dto.EventGroupBotPermissionChange:   groupBotPermissionChangeHandle,
+		dto.EventGroupBotProactiveMsgChange: groupBotProactiveMsgChangeHandle,
+		dto.EventGroupBotRecvScopeChange:    groupBotRecvScopeChangeHandle,
+		dto.EventGroupMemberRoleChange:      groupMemberRoleChange,
 	},
 }
 
@@ -224,6 +229,50 @@ func c2cMsgReceiveHandle(appid string, payload *dto.WSPayload, message []byte) e
 	}
 	if DefaultHandlers.C2CMsgReceive != nil {
 		return DefaultHandlers.C2CMsgReceive(appid, payload, data)
+	}
+	return nil
+}
+
+func groupBotProactiveMsgChangeHandle(appid string, payload *dto.WSPayload, message []byte) error {
+	data := &dto.WSGroupBotProactiveMsgChangeData{}
+	if err := ParseData(message, data); err != nil {
+		return err
+	}
+	if DefaultHandlers.GroupBotProactiveMsgChange != nil {
+		return DefaultHandlers.GroupBotProactiveMsgChange(appid, payload, data)
+	}
+	return nil
+}
+
+func groupBotRecvScopeChangeHandle(appid string, payload *dto.WSPayload, message []byte) error {
+	data := &dto.WSGroupBotRecvScopeChangeData{}
+	if err := ParseData(message, data); err != nil {
+		return err
+	}
+	if DefaultHandlers.GroupBotRecvScopeChange != nil {
+		return DefaultHandlers.GroupBotRecvScopeChange(appid, payload, data)
+	}
+	return nil
+}
+
+func groupBotPermissionChangeHandle(appid string, payload *dto.WSPayload, message []byte) error {
+	data := &dto.WSGroupBotPermissionChangeData{}
+	if err := ParseData(message, data); err != nil {
+		return err
+	}
+	if DefaultHandlers.GroupBotPermissionChange != nil {
+		return DefaultHandlers.GroupBotPermissionChange(appid, payload, data)
+	}
+	return nil
+}
+
+func groupMemberRoleChange(appid string, payload *dto.WSPayload, message []byte) error {
+	data := &dto.WSGroupMemberRoleChangeData{}
+	if err := ParseData(message, data); err != nil {
+		return err
+	}
+	if DefaultHandlers.GroupMemberRoleChange != nil {
+		return DefaultHandlers.GroupMemberRoleChange(appid, payload, data)
 	}
 	return nil
 }
