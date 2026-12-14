@@ -291,12 +291,17 @@ type GroupBlackListGetOption struct {
 	Limit  int    `json:"limit,omitempty"`
 }
 
-type GroupAnnouncesGetReq struct{
+type GroupAnnouncesGetReq struct {
 	Cursor string `json:"cursor,omitempty"`
 	Limit  int    `json:"limit,omitempty"`
 }
 
 type GroupAnnouncesGetResp struct {
+	Announces  []*GroupAnnouncement `json:"announces,omitempty"`
+	NextCursor string               `json:"next_cursor,omitempty"`
+}
+
+type GroupAnnouncement struct {
 	Content       string   `json:"content,omitempty"`
 	PublishTime   string   `json:"publish_time,omitempty"`
 	Pinned        bool     `json:"pinned,omitempty"`

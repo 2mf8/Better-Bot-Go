@@ -183,7 +183,7 @@ func (o *openAPI) GroupAnnouncesGet(ctx context.Context, groupId string, req *dt
 			url += fmt.Sprintf("?limit=%d", req.Limit)
 		}
 	}
-	resp, err := o.request(ctx).
+	resp, err := o.request(ctx).SetPathParam("group_openid", groupId).
 		SetResult(dto.GroupAnnouncesGetResp{}).Get(url)
 	if err != nil {
 		return nil, err
